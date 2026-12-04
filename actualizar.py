@@ -23,16 +23,25 @@ LIGAS = {
     'bra.1': date(2026, 1, 15),   # Brasileirão
     'bra.copa_do_brazil': date(2026, 2, 1),  # Copa de Brasil
     'uru.1': date(2026, 1, 15),   # Liga AUF Uruguaya
-    'uru.copa_auf_uruguay': date(2026, 1, 20),  # Copa AUF Uruguay
     'col.1': date(2026, 1, 15),   # Liga BetPlay Dimayor
+    'col.copa': date(2026, 2, 1),   # Copa Colombia
     'chi.1': date(2026, 1, 20),   # Liga de Primera
+    'chi.copa_chi': date(2026, 2, 1),   # Copa Chile
     'eng.1': date(2026, 8, 1),    # Premier League
     'esp.1': date(2026, 8, 1),    # LaLiga
     'ita.1': date(2026, 8, 1),    # Serie A
     'ger.1': date(2026, 8, 1),    # Bundesliga
     'fra.1': date(2026, 8, 1),    # Ligue 1
+    'eng.fa': date(2026, 8, 1),   # FA Cup
+    'eng.league_cup': date(2026, 8, 1),   # Carabao Cup
+    'esp.copa_del_rey': date(2026, 8, 1),   # Copa del Rey
+    'ita.coppa_italia': date(2026, 8, 1),   # Coppa Italia
+    'ger.dfb_pokal': date(2026, 8, 1),   # Copa de Alemania (DFB-Pokal)
+    'fra.coupe_de_france': date(2026, 8, 1),   # Coupe de France
     'conmebol.libertadores': date(2026, 2, 1),  # CONMEBOL Libertadores
     'conmebol.sudamericana': date(2026, 2, 1),  # CONMEBOL Sudamericana
+    'conmebol.recopa': date(2026, 2, 1),  # CONMEBOL Recopa
+    'fifa.intercontinental_cup': date(2026, 9, 1),  # Copa Intercontinental de la FIFA
     'arg.supercopa': date(2026, 1, 1),    # Supercopa Argentina
     'fifa.friendly': date(2026, 1, 1),    # Amistosos internacionales (selecciones)
     'fifa.world': date(2026, 6, 1),       # Copa del Mundo 2026
@@ -54,7 +63,8 @@ LIGAS = {
 # ejecución guarda sola los datos de la temporada anterior en datos/<temporada>/ y empieza la nueva de cero.
 # Nada se borra: si algo no cuadra, la copia queda en datos/ y el programa se detiene con un mensaje.
 TEMPORADA_ACTUAL = {'calendario': '2026', 'europa': '2026-27'}
-EUROPA = {'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'uefa.champions', 'uefa.europa', 'uefa.nations'}   # temporadas que cruzan de un año al otro
+EUROPA = {'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'eng.fa', 'eng.league_cup', 'esp.copa_del_rey', 'ita.coppa_italia', 'ger.dfb_pokal', 'fra.coupe_de_france',
+          'uefa.champions', 'uefa.europa', 'uefa.nations'}   # temporadas que cruzan de un año al otro
 
 INICIO_TEMPORADA = '2026-01-01T00:00:00Z'   # desde acá cuentan los partidos del año
 CORTE_ARG = '2026-07-01T00:00:00Z'          # el Clausura argentino empieza después de esta fecha

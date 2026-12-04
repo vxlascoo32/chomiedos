@@ -174,6 +174,10 @@ td:last-child{font:700 24px 'Barlow Condensed',sans-serif;color:var(--acc)}
 .posic b{font:700 22px 'Barlow Condensed',sans-serif}
 .posic small{color:var(--mute);font-size:14px;min-width:92px;text-align:right}
 @media(max-width:480px){.equipo-cab{flex-wrap:wrap}.equipo-cab > div{flex-basis:calc(100% - 80px)}.seguir{margin-left:70px}}
+.temporada{display:flex;align-items:center;gap:10px;padding:10px 14px 0}
+.temporada label{color:var(--mute);font-size:15px;font-weight:600}
+.temporada select{min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:600 17px Barlow,sans-serif;cursor:pointer}
+.temporada select:hover{border-color:var(--acc)}
 .ligaeti{padding:12px 14px 0;color:var(--mute);font:600 14px Barlow,sans-serif;letter-spacing:.4px;text-transform:uppercase}
 .vivo-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:2px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:600 19px 'Barlow Condensed',sans-serif;letter-spacing:.3px;cursor:pointer}
 .vivo-btn:hover{border-color:var(--live)}
@@ -383,36 +387,46 @@ const LIGAS = [
   {n:'Brasileirão', espn:'bra.1', cod:'BRA', g:'Brasil'},
   {n:'Copa de Brasil', espn:'bra.copa_do_brazil', cod:'BRA', g:'Brasil'},
   {n:'Liga AUF Uruguaya', espn:'uru.1', cod:'URU', g:'Uruguay'},
-  {n:'Copa AUF Uruguay', espn:'uru.copa_auf_uruguay', cod:'URU', g:'Uruguay'},
   {n:'Liga BetPlay Dimayor', espn:'col.1', cod:'COL', g:'Colombia'},
+  {n:'Copa Colombia', espn:'col.copa', cod:'COL', g:'Colombia'},
   {n:'Liga de Primera', espn:'chi.1', cod:'CHI', g:'Chile'},
+  {n:'Copa Chile', espn:'chi.copa_chi', cod:'CHI', g:'Chile'},
   {n:'CONMEBOL Libertadores', espn:'conmebol.libertadores', cod:'CONMEBOL', g:'Copas internacionales'},
   {n:'CONMEBOL Sudamericana', espn:'conmebol.sudamericana', cod:'CONMEBOL', g:'Copas internacionales'},
+  {n:'CONMEBOL Recopa', espn:'conmebol.recopa', cod:'CONMEBOL', g:'Copas internacionales'},
   {n:'UEFA Champions League', espn:'uefa.champions', cod:'UEFA', g:'Copas internacionales'},
   {n:'UEFA Europa League', espn:'uefa.europa', cod:'UEFA', g:'Copas internacionales'},
+  {n:'Copa Intercontinental', espn:'fifa.intercontinental_cup', cod:'FIFA', g:'Copas internacionales'},
   {n:'Amistosos internacionales', espn:'fifa.friendly', cod:'FIFA', g:'Selecciones', sinPos:true},
   {n:'Copa del Mundo', espn:'fifa.world', cod:'FIFA', g:'Selecciones'},
   {n:'Mundial Sub-17', espn:'fifa.world.u17', cod:'FIFA', g:'Selecciones'},
   {n:'UEFA Nations League', espn:'uefa.nations', cod:'UEFA', g:'Selecciones'},
 
   {n:'Premier League', espn:'eng.1', cod:'ING', g:'Europa'},
+  {n:'FA Cup', espn:'eng.fa', cod:'ING', g:'Europa'},
+  {n:'Carabao Cup', espn:'eng.league_cup', cod:'ING', g:'Europa'},
   {n:'LaLiga', espn:'esp.1', cod:'ESP', g:'Europa'},
+  {n:'Copa del Rey', espn:'esp.copa_del_rey', cod:'ESP', g:'Europa'},
   {n:'Serie A', espn:'ita.1', cod:'ITA', g:'Europa'},
+  {n:'Coppa Italia', espn:'ita.coppa_italia', cod:'ITA', g:'Europa'},
   {n:'Bundesliga', espn:'ger.1', cod:'ALE', g:'Europa'},
-  {n:'Ligue 1', espn:'fra.1', cod:'FRA', g:'Europa'}
+  {n:'Copa de Alemania (DFB-Pokal)', espn:'ger.dfb_pokal', cod:'ALE', g:'Europa'},
+  {n:'Ligue 1', espn:'fra.1', cod:'FRA', g:'Europa'},
+  {n:'Coupe de France', espn:'fra.coupe_de_france', cod:'FRA', g:'Europa'}
 ];
 /* Casi en tiempo real: pegá acá la dirección de tu Worker de Cloudflare
    (por ejemplo 'https://chomiedos.tuusuario.workers.dev'). Si queda vacío,
    la página usa solo los datos que guarda GitHub. */
 /* ===== CONFIGURACIÓN DE LA TEMPORADA =====
-   Todo lo que cambia de un año al otro está en este bloque (y, del lado de Python, al principio de actualizar.py).
+   Todo lo que cambia de un año al otro está en este bloque: cada temporada tiene su entrada en TEMPORADAS (y, del lado de Python, al principio de actualizar.py).
    Al empezar una temporada nueva hay que revisar, en este orden (el detalle está en CAMBIO_DE_TEMPORADA.md):
    1. anio y las fechas de cada torneo (ventanas): son las fechas límite que separan Apertura, Intermedio y Clausura.
    2. Los equipos de cada liga (nombres, claves y grupos del Intermedio), por los ascensos y descensos.
    3. Los puntos de menos por decisión de la Federación (ajustes).
    4. Los promedios: sumar la temporada que terminó, sacar la más vieja y volver a cargar los partidos previos.
    Las fechas están en UTC y con el formato de ESPN (AAAA-MM-DDTHH:MMZ). */
-const TEMPORADA = {
+const TEMPORADAS = {
+  '2026': {
   anio: 2026,
   arg: {
     ventanas: {apertura: ['2026-01-01T00:00Z', '2026-07-01T00:00Z'], clausura: ['2026-07-01T00:00Z', null]},
@@ -483,13 +497,17 @@ const TEMPORADA = {
     ['juventud','Juventud',{2025:61},37], ['defensor','Defensor Sp.',{2025:61},37], ['albion','Albion',{},0],
     ['boston_river','Boston River',{2025:55},37], ['cerro_largo','Cerro Largo',{2025:49},37], ['central_espanol','Central Español',{},0],
     ['wanderers','Wanderers',{2025:31},37], ['cerro','Cerro',{2025:46},37], ['danubio','Danubio',{2025:43},37], ['progreso','Progreso',{2025:39},37]]}}
+  }
 };
+// Temporada en curso. Las anteriores se quedan en TEMPORADAS para poder consultarlas (ver CAMBIO_DE_TEMPORADA.md).
+const TEMPORADA_ACTUAL = '2026';
+let TEMPORADA = TEMPORADAS[TEMPORADA_ACTUAL];
 
 const PROXY = 'https://chomiedos.ginozuccotti2009.workers.dev';
 
 // Marcas de posiciones para las tablas que ESPN no marca: [desde, hasta, texto, color].
 // Los negativos cuentan desde el final (-1 = último). Es la misma lista que tiene actualizar.py.
-const COPAS = ['arg.copa','uru.copa_auf_uruguay','bra.copa_do_brazil','conmebol.libertadores','conmebol.sudamericana','uefa.champions','uefa.europa','arg.supercopa','fifa.world','fifa.world.u17','uefa.nations'];
+const COPAS = ['arg.copa','col.copa','chi.copa_chi','conmebol.recopa','fifa.intercontinental_cup','eng.fa','eng.league_cup','esp.copa_del_rey','ita.coppa_italia','ger.dfb_pokal','fra.coupe_de_france','bra.copa_do_brazil','conmebol.libertadores','conmebol.sudamericana','uefa.champions','uefa.europa','arg.supercopa','fifa.world','fifa.world.u17','uefa.nations'];
 const REGLAS = {
   // Libertadores: las mismas reglas en todos los grupos; reemplazan los textos que manda ESPN (que solo marca algunos grupos)
   // Nations League: las marcas dependen de la división (A, B, C o D), que se lee del nombre del grupo ("Group A1", "Group B3"...).
@@ -538,8 +556,28 @@ const REGLAS = {
   }
 };
 
-const S = {liga:0, vista:'inicio', sub:'clausura', fase:'liga', soloVivo:false, orden:'liga', ficha:null, equipo:null, refoco:'', restaurar:null, vinoDeLista:false, fichaFoco:'', dia:{}, inicioDia:null, tk:0}; // dia: día elegido en cada liga
+const S = {liga:0, vista:'inicio', sub:'clausura', fase:'liga', soloVivo:false, orden:'liga', ficha:null, equipo:null, refoco:'', temporada:null, restaurar:null, vinoDeLista:false, fichaFoco:'', dia:{}, inicioDia:null, tk:0}; // dia: día elegido en cada liga
 const cache = {};
+const claveCache = (slug, temp) => temp ? temp + '/' + slug : slug;   // la temporada en curso usa solo el nombre de la liga
+
+// Temporadas archivadas: datos/temporadas.json lo escribe actualizar.py cuando termina un año
+let MANIFIESTO = null;
+async function cargarManifiesto(){
+  try{
+    const r = await fetch('datos/temporadas.json', {cache:'no-cache'});
+    if(!r.ok) return;
+    const j = await r.json();
+    if(j && typeof j === 'object'){ MANIFIESTO = j; render(); }
+  } catch(e){ /* sin archivo todavía: solo existe la temporada en curso */ }
+}
+const temporadasDe = slug => Object.keys(MANIFIESTO?.temporadas || {}).filter(t => (MANIFIESTO.temporadas[t] || []).includes(slug)).sort().reverse();
+function elegirTemporada(v){
+  const slug = LIGAS[S.liga].espn;
+  S.temporada = v || null;
+  delete S.dia[slug];   // el día elegido de una temporada no sirve en la otra
+  S.fase = 'liga';
+  render();
+}
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const color = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#888888';
 function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -642,18 +680,20 @@ function armar(raw, slug){
   j.dias = [...new Set(j.partidos.map(p => p.dia))].sort(); // solo días con partidos: los vacíos se saltean
   return j;
 }
-async function datosLiga(slug){
-  const c = cache[slug];
+async function datosLiga(slug, temp = null){
+  const k = claveCache(slug, temp), c = cache[k];
   if(c && !(c.ausente && Date.now() - c.t > 60000)) return c;   // si faltaba el archivo, se vuelve a intentar cada minuto
+  const ruta = temp ? `datos/${temp}/${slug}.json` : `datos/${slug}.json`;
   try{
-    const r = await fetch(`datos/${slug}.json`, {cache:'no-cache'});
-    if(!r.ok) throw new Error(`no se encontró datos/${slug}.json (${r.status})`);
-    cache[slug] = armar(await r.text(), slug);
+    const r = await fetch(ruta, {cache:'no-cache'});
+    if(!r.ok) throw new Error(`no se encontró ${ruta} (${r.status})`);
+    cache[k] = armar(await r.text(), slug);
   } catch(e){
     console.warn('Datos de GitHub:', e.message);
-    cache[slug] = {partidos:[], tabla:[], dias:[], actualizado:new Date().toISOString(), raw:'', ausente:true, t:Date.now()};   // solo lo del Worker
+    cache[k] = {partidos:[], tabla:[], dias:[], actualizado:new Date().toISOString(), raw:'', ausente:true, t:Date.now()};   // solo lo del Worker
   }
-  return cache[slug];
+  cache[k].pasada = !!temp;   // una temporada archivada no se actualiza en vivo
+  return cache[k];
 }
 
 /* ===== En vivo (solo si hay PROXY): lee ESPN a través del Worker, igual que actualizar.py ===== */
@@ -754,7 +794,7 @@ function tablaAnual(partidos, slug){
    Cada torneo tiene su ventana de fechas (UTC, mismo formato que ESPN). Adentro de cada una, cada cruce cuenta
    una sola vez: así no entran las finales ni los desempates, y el Intermedio solo cuenta los partidos de cada zona.
    Es la misma lógica que tiene actualizar.py: si cambiás una, cambiá la otra. */
-const URU = TEMPORADA.uru;
+let URU = TEMPORADA.uru;
 function claveUru(nombre){
   const t = String(nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const c = URU.claves.find(([k, re]) => re.test(t));
@@ -842,11 +882,17 @@ const mkClave = lista => n => {
   const c = lista.find(([k, re]) => re.test(t));
   return c ? c[0] : t;
 };
-const claveArg = mkClave(TEMPORADA.arg.claves);
-const claveCol = mkClave(TEMPORADA.col.claves);
-const CLAVE_LIGA = {'uru.1': claveUru, 'col.1': claveCol, 'arg.1': claveArg};
+let claveArg = mkClave(TEMPORADA.arg.claves);
+let claveCol = mkClave(TEMPORADA.col.claves);
+const CLAVE_LIGA = {'uru.1': n => claveUru(n), 'col.1': n => claveCol(n), 'arg.1': n => claveArg(n)};   // leen la configuración de la temporada que se está viendo
+// Pone la configuración de la temporada que se está mirando (la actual o una anterior)
+function aplicarTemporada(id){
+  const T = TEMPORADAS[id] || TEMPORADAS[TEMPORADA_ACTUAL];
+  TEMPORADA = T; URU = T.uru; PROM = T.promedios;
+  claveArg = mkClave(T.arg.claves); claveCol = mkClave(T.col.claves);
+}
 
-const PROM = TEMPORADA.promedios;
+let PROM = TEMPORADA.promedios;
 
 // filas26: tabla de la temporada actual (con n, pts, pj). Devuelve las filas ordenadas, con las columnas por temporada.
 function tablaPromedios(slug, filas26){
@@ -884,15 +930,12 @@ function htmlPromedios(slug, filas26){
 }
 
 // Liga colombiana: Apertura y Clausura (todos contra todos de 19 fechas) y la anual, que suma los dos.
-const COL = {
-  ventanas: TEMPORADA.col.ventanas,
-  nombres: Object.fromEntries(PROM['col.1'].equipos.map(e => [e[0], e[1]]))
-};
 function tablaCol(partidos, torneo){
-  const [desde, hasta] = COL.ventanas[torneo];
+  const [desde, hasta] = TEMPORADA.col.ventanas[torneo];
   const nueva = (k, n) => ({k, n, pj:0, g:0, e:0, p:0, gf:0, gc:0});
   const filas = {}, vistos = new Set();
-  Object.keys(COL.nombres).forEach(k => filas[k] = nueva(k, COL.nombres[k]));
+  const nombres = Object.fromEntries(PROM['col.1'].equipos.map(e => [e[0], e[1]]));
+  Object.keys(nombres).forEach(k => filas[k] = nueva(k, nombres[k]));
   [...partidos].sort(porFecha).forEach(p => {
     const f = p.fecha || '';
     if(!p.h || !p.v || f < desde || (hasta && f >= hasta)) return;
@@ -928,7 +971,7 @@ async function vistaCol(D){
   if(!opciones.some(o => o[0] === S.sub)) S.sub = 'clausura';
   let h = `<div class="seg chico" role="group" aria-label="Tipo de tabla">` + opciones.map(([k, t]) =>
     `<button data-k="s-${k}" aria-pressed="${S.sub === k}" onclick="S.sub='${k}';render()">${t}</button>`).join('') + `</div>`;
-  h += avisoTemporada();
+  h += avisoTemporada(D);
   if(S.sub === 'apertura' || S.sub === 'clausura'){
     const f = tablaCol(ps, S.sub);
     marcar(f, REGLAS['col.1'][S.sub]);
@@ -947,8 +990,10 @@ async function vistaCol(D){
 /* ===== Cuadros de las copas (fases eliminatorias) =====
    Se arman con los partidos de cada ronda: los partidos entre los mismos dos equipos son un cruce (ida y vuelta).
    Gana el que suma más goles; si empatan, el que ganó por penales. Para sumar otra copa, agregarla a CUADROS. */
-const CUADROS = ['arg.copa', 'conmebol.libertadores', 'conmebol.sudamericana', 'fifa.world', 'fifa.world.u17'];
-const IDA_VUELTA = {'conmebol.libertadores': ronda => !/^final$/i.test(ronda), 'conmebol.sudamericana': ronda => !/^final$/i.test(ronda)};   // rondas a doble partido, aunque todavía no esté la vuelta cargada
+const CUADROS = ['arg.copa', 'conmebol.libertadores', 'conmebol.sudamericana', 'fifa.world', 'fifa.world.u17',
+  'conmebol.recopa', 'fifa.intercontinental_cup', 'eng.fa', 'eng.league_cup', 'esp.copa_del_rey', 'ita.coppa_italia', 'ger.dfb_pokal', 'fra.coupe_de_france', 'chi.copa_chi', 'col.copa'];
+const IDA_VUELTA = {'conmebol.libertadores': ronda => !/^final$/i.test(ronda), 'conmebol.sudamericana': ronda => !/^final$/i.test(ronda),
+  'conmebol.recopa': () => true, 'eng.league_cup': r => /semifinal/i.test(r), 'esp.copa_del_rey': r => /semifinal/i.test(r), 'ita.coppa_italia': r => /semifinal/i.test(r)};   // rondas a doble partido, aunque todavía no esté la vuelta cargada
 const RE_FASE_GRUPOS = /grupo|group|fase de liga|league phase/i;
 const RE_ELIM = /final|octavos|cuartos|semi|dieciseis|treintaidos|round of|quarter|play-?offs?/i;   // rondas eliminatorias (para ligas que mezclan fase regular y playoffs)
 
@@ -959,6 +1004,15 @@ function traducirRonda(r){
   if(/preliminary/i.test(r)) return 'Fase previa';
   if(/knockout round play/i.test(r)) return 'Playoffs de octavos';
   if(/third place|3rd place/i.test(r)) return 'Tercer puesto';
+  const ord = {first:'Primera', second:'Segunda', third:'Tercera', fourth:'Cuarta', fifth:'Quinta', sixth:'Sexta', '1st':'Primera', '2nd':'Segunda', '3rd':'Tercera', '4th':'Cuarta', '5th':'Quinta', '6th':'Sexta'};
+  const o = String(r).toLowerCase().match(/^(first|second|third|fourth|fifth|sixth|1st|2nd|3rd|4th|5th|6th)\s+round(?:\s+proper)?$/);
+  if(o) return ord[o[1]] + ' ronda';
+  if(/^extra preliminary/i.test(r)) return 'Ronda preliminar extra';
+  if(/^round of 64$/i.test(r)) return 'Treintaidosavos de final';
+  if(/^round of 32$/i.test(r)) return 'Dieciseisavos de final';
+  if(/^round of 16$/i.test(r)) return 'Octavos de final';
+  if(/^quarter[- ]?finals?$/i.test(r)) return 'Cuartos de final';
+  if(/^semi[- ]?finals?$/i.test(r)) return 'Semifinal';
   return r;
 }
 
@@ -1063,7 +1117,7 @@ async function vistaUru(D){
   if(!opciones.some(o => o[0] === S.sub)) S.sub = 'apertura';
   let h = `<div class="seg chico" role="group" aria-label="Tipo de tabla">` + opciones.map(([k, t]) =>
     `<button data-k="s-${k}" aria-pressed="${S.sub === k}" onclick="S.sub='${k}';render()">${t}</button>`).join('') + `</div>`;
-  h += avisoTemporada();
+  h += avisoTemporada(D);
   if(S.sub === 'apertura'){
     const f = tablaUru(ps, 'apertura'); marcarCampeon(f, 'Apertura');
     h += htmlTabla(f, 'Torneo Apertura') + '<p class="nota">15 fechas, todos contra todos.</p>';
@@ -1123,6 +1177,7 @@ function vivoTabla(slug){
 // Partidos de la liga: los de GitHub, pero con ayer, hoy y mañana reemplazados por lo que dice el Worker.
 // Así tablas, inicio y partidos usan la misma fuente en vivo. Si el Worker falla, quedan los datos de GitHub.
 async function partidosEnVivo(D, slug){
+  if(D.pasada) return {ps:D.partidos, vivo:false};   // temporada archivada: sin Worker
   const dias = [-1, 0, 1].map(n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); });
   const res = await Promise.all(dias.map(d => vivoPartidos(slug, d)));
   if(res.every(r => !r)) return {ps:D.partidos, vivo:false};
@@ -1143,7 +1198,7 @@ function programar(ms){
 }
 
 function irDia(n){
-  const slug = LIGAS[S.liga].espn, dias = cache[slug].dias.length ? cache[slug].dias : [iso(new Date())];
+  const slug = LIGAS[S.liga].espn, Dc = cache[claveCache(slug, S.temporada)], dias = Dc.dias.length ? Dc.dias : [iso(new Date())];
   S.dia[slug] = dias[Math.min(dias.length-1, Math.max(0, dias.indexOf(S.dia[slug]) + n))];
   render();
 }
@@ -1215,7 +1270,7 @@ function htmlPartido(p, mostrarRonda = false, conLiga = false){
   const ronda = mostrarRonda && p.ronda ? `<small class="est">${esc(p.ronda)}</small>` : '';
   const gH = golesDe(p, 'h'), gV = golesDe(p, 'v');
   const sl = p.ligaSlug || LIGAS[S.liga].espn;
-  return `<li class="mw ${enjuego ? 'envivo' : ''}"><a class="mlink" href="#partido/${encodeURIComponent(sl)}/${encodeURIComponent(p.id)}"><span class="sr">Ver ficha del partido: ${esc(p.h)} contra ${esc(p.v)}</span></a>${conLiga && p.liga ? `<div class="ligaeti">${esc(p.liga)}</div>` : ''}<div class="m"><span class="eq h ${gl?'w':''}"><span>${esc(p.h)}</span>${escudo(sl, p.h)}</span>
+  return `<li class="mw ${enjuego ? 'envivo' : ''}"><a class="mlink" href="#partido/${encodeURIComponent(sl)}/${encodeURIComponent(p.id)}${sufijoTemp()}"><span class="sr">Ver ficha del partido: ${esc(p.h)} contra ${esc(p.v)}</span></a>${conLiga && p.liga ? `<div class="ligaeti">${esc(p.liga)}</div>` : ''}<div class="m"><span class="eq h ${gl?'w':''}"><span>${esc(p.h)}</span>${escudo(sl, p.h)}</span>
     <span class="sc ${jug && !susp ? '' : 'next'}">${centro}${ronda}${estado ? `<small class="est ${enjuego ? 'vivo' : ''}">${estado}</small>` : ''}</span>
     <span class="eq ${gv?'w':''}">${escudo(sl, p.v)}<span>${esc(p.v)}</span></span></div>` +
     (gH || gV ? `<div class="g"><span class="h">${gH}</span><span></span><span>${gV}</span></div>` : '') + `</li>`;
@@ -1242,13 +1297,14 @@ function abrirMenu(abrir, enfocar){
   if(abrir && enfocar) (document.querySelector('#ligaLista .op.on') || document.querySelector('#ligaLista .op'))?.focus();   // con teclado, el foco pasa a la liga actual
 }
 function elegirLiga(i){
-  S.liga = i;
+  S.liga = i; S.temporada = null;
   S.sub = ['arg.1', 'col.1'].includes(LIGAS[i].espn) ? 'clausura' : LIGAS[i].espn === 'uru.1' ? 'apertura' : 'torneo';
   abrirMenu(false); render();
   document.getElementById('ligaBtn').focus();
 }
 
 function render(){
+  aplicarTemporada(tempVista() || TEMPORADA_ACTUAL);
   if(S.ficha){ renderFicha(); return; }
   if(S.equipo){ renderEquipo(); return; }
   if(LIGAS[S.liga].sinPos && S.vista === 'tabla') S.vista = 'partidos';   // amistosos y supercopas no tienen tabla de posiciones
@@ -1257,11 +1313,16 @@ function render(){
     : `${LIGAS[S.liga].n}: ${S.vista === 'partidos' ? 'partidos' : 'posiciones'} · Chomiedos`;
   menuLigas();
   document.querySelector('.liga-menu').hidden = S.vista === 'inicio';
-  const cab = `<h2 class="sr">${S.vista === 'inicio' ? 'Inicio' : esc(LIGAS[S.liga].n)}</h2><div class="seg" role="group" aria-label="Qué querés ver">
+  let cab = `<h2 class="sr">${S.vista === 'inicio' ? 'Inicio' : esc(LIGAS[S.liga].n)}</h2><div class="seg" role="group" aria-label="Qué querés ver">
     <button data-k="v0" aria-pressed="${S.vista === 'inicio'}" onclick="S.vista='inicio';render()">Inicio</button>
     <button data-k="v1" aria-pressed="${S.vista === 'partidos'}" onclick="S.vista='partidos';render()">Partidos</button>
     ${LIGAS[S.liga].sinPos ? '' : `<button data-k="v2" aria-pressed="${S.vista === 'tabla'}" onclick="S.vista='tabla';render()">Posiciones</button>`}</div>`;
-  if(S.vista !== 'inicio' && !cache[slug]){ main.innerHTML = cab + '<p class="nota" role="status">Cargando datos…</p>'; main._h = ''; }
+  const temps = MANIFIESTO && S.vista !== 'inicio' ? temporadasDe(slug) : [];
+  if(S.temporada && MANIFIESTO && !temps.includes(S.temporada)) S.temporada = null;   // esa temporada no existe para esta competición
+  const actualId = MANIFIESTO?.actual?.[slug];
+  const selTemp = temps.length ? `<div class="temporada"><label for="selTemp">Temporada</label><select id="selTemp" data-k="selTemp" onchange="elegirTemporada(this.value)"><option value="">Actual${actualId ? ' (' + esc(actualId) + ')' : ''}</option>${temps.map(t => `<option value="${esc(t)}"${S.temporada === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>${S.temporada ? `<p class="nota" role="status">Estás viendo la temporada ${esc(S.temporada)}, que ya terminó. Estos datos no se actualizan.</p>` : ''}` : '';
+  cab += selTemp;
+  if(S.vista !== 'inicio' && !cache[claveCache(slug, S.temporada)]){ main.innerHTML = cab + '<p class="nota" role="status">Cargando datos…</p>'; main._h = ''; }
   cargar(cab, tk, slug);
 }
 
@@ -1339,15 +1400,21 @@ async function pedirFicha(slug, id){
 }
 
 function leerHash(){
-  const f = location.hash.match(/^#partido\/([^/]+)\/([^/]+)$/), e = location.hash.match(/^#equipo\/([^/]+)\/(.+)$/);
+  const f = location.hash.match(/^#partido\/([^/]+)\/([^/]+)(?:\/([^/]+))?$/), e = location.hash.match(/^#equipo\/([^/]+)\/([^/]+)(?:\/([^/]+))?$/);
   try{
-    S.ficha = f ? {slug:decodeURIComponent(f[1]), id:decodeURIComponent(f[2])} : null;
-    S.equipo = e ? {slug:decodeURIComponent(e[1]), nombre:decodeURIComponent(e[2])} : null;
+    S.ficha = f ? {slug:decodeURIComponent(f[1]), id:decodeURIComponent(f[2]), temp:f[3] ? decodeURIComponent(f[3]) : null} : null;
+    S.equipo = e ? {slug:decodeURIComponent(e[1]), nombre:decodeURIComponent(e[2]), temp:e[3] ? decodeURIComponent(e[3]) : null} : null;
   } catch(err){ S.ficha = S.equipo = null; }   // enlace mal formado
 }
-const hrefEquipo = (slug, nombre) => `#equipo/${encodeURIComponent(slug)}/${encodeURIComponent(nombre)}`;
+// Temporada que corresponde a lo que se está mirando (null = la actual). El Inicio siempre muestra la actual.
+const tempVista = () => S.ficha ? S.ficha.temp : S.equipo ? S.equipo.temp : (S.vista !== 'inicio' ? S.temporada : null);
+const sufijoTemp = () => tempVista() ? '/' + encodeURIComponent(tempVista()) : '';
+const hrefEquipo = (slug, nombre) => `#equipo/${encodeURIComponent(slug)}/${encodeURIComponent(nombre)}${sufijoTemp()}`;
 // Aviso cuando ya cambió el año y la configuración de arriba sigue siendo la de la temporada anterior
-function avisoTemporada(){
+function avisoTemporada(D){
+  if(S.temporada) return '';   // una temporada archivada no necesita el aviso
+  if(D?.temporada && D.temporada !== TEMPORADA_ACTUAL)   // los datos de GitHub son de otro año que la configuración de index.html
+    return `<p class="nota" role="status">Los datos que se descargaron son de la temporada ${esc(D.temporada)}, pero esta página está configurada para la ${esc(TEMPORADA_ACTUAL)}. Las tablas pueden estar mal hasta que se actualice la configuración.</p>`;
   const anio = new Date().getFullYear();
   if(anio <= TEMPORADA.anio) return '';
   return `<p class="nota" role="status">Las fechas de los torneos, los equipos y los puntos de temporadas anteriores de estas tablas son de la temporada ${TEMPORADA.anio}. Si ya empezó la ${anio}, falta actualizar esa configuración y las cifras pueden estar mal.</p>`;
@@ -1357,7 +1424,7 @@ function irInicio(e){   // el logo y el nombre de la página llevan a la pantall
   e?.preventDefault();
   abrirMenu(false);
   if(S.ficha || S.equipo || location.hash) history.replaceState(null, '', location.pathname + location.search);
-  S.ficha = null; S.equipo = null; S.vista = 'inicio'; S.vinoDeLista = false;
+  S.ficha = null; S.equipo = null; S.vista = 'inicio'; S.vinoDeLista = false; S.temporada = null;
   render(); window.scrollTo(0, 0);
 }
 function volverDeFicha(){
@@ -1396,11 +1463,11 @@ function nombreReal(slug, n, k){
 }
 
 async function renderEquipo(){
-  const {slug, nombre} = S.equipo, tk = ++S.tk, main = document.getElementById('contenido');
+  const {slug, nombre, temp} = S.equipo, tk = ++S.tk, main = document.getElementById('contenido');
   document.querySelector('.liga-menu').hidden = true;
   if(!LIGAS.some(l => l.espn === slug)){ S.equipo = null; render(); return; }
   const k = normNombre(nombre), es = n => normNombre(n) === k;
-  const todas = await Promise.all(LIGAS.map(async l => ({l, D:await datosLiga(l.espn)})));
+  const todas = await Promise.all(LIGAS.map(async l => ({l, D:await datosLiga(l.espn, temp)})));
   const juega = todas.filter(({D}) => D.partidos.some(p => es(p.h) || es(p.v)) || (D.tabla || []).some(g => g.filas?.some(f => es(f.n))));
   const mezclados = await Promise.all(juega.map(async ({l, D}) => ({l, D, ps:(await partidosEnVivo(D, l.espn)).ps})));
   if(tk !== S.tk) return;
@@ -1421,7 +1488,7 @@ async function renderEquipo(){
   const fav = esFav(nombre);
   const atras = `<button type="button" class="atras" onclick="volverDeFicha()"><span aria-hidden="true">←</span> Volver</button>`;
   const h = atras + `<article class="equipo" aria-labelledby="eqTit">
-    <div class="equipo-cab">${escudo(slug, nombre)}<div><h2 id="eqTit" tabindex="-1">${esc(nombre)}</h2><p>${juega.length ? 'Juega en: ' + juega.map(({l}) => esc(l.n)).join(', ') : 'No encontramos partidos de este equipo en los datos.'}</p></div>
+    <div class="equipo-cab">${escudo(slug, nombre)}<div><h2 id="eqTit" tabindex="-1">${esc(nombre)}</h2><p>${temp ? 'Temporada ' + esc(temp) + ' · ' : ''}${juega.length ? 'Juega en: ' + juega.map(({l}) => esc(l.n)).join(', ') : 'No encontramos partidos de este equipo en los datos.'}</p></div>
       <button type="button" class="seguir" aria-pressed="${fav}" aria-label="Seguir a ${esc(nombre)}" data-s="${esc(slug)}" data-n="${esc(nombre)}" onclick="alternarFav(this.dataset.s, this.dataset.n)"><span aria-hidden="true">${fav ? '★' : '☆'}</span> ${fav ? 'Siguiendo' : 'Seguir'}</button></div>
     ${forma.length ? `<p class="forma"><span>Últimos resultados</span>${forma.map(r => `<span class="fm ${r}" title="${nombres[r]}">${r}</span>`).join('')}</p>` : ''}
     ${fav ? '' : '<p class="nota">Si lo seguís, sus partidos aparecen primero en el Inicio.</p>'}
@@ -1438,13 +1505,13 @@ async function renderEquipo(){
 }
 
 async function renderFicha(){
-  const {slug, id} = S.ficha, tk = ++S.tk, main = document.getElementById('contenido');
+  const {slug, id, temp} = S.ficha, tk = ++S.tk, main = document.getElementById('contenido');
   const i = LIGAS.findIndex(l => l.espn === slug);
   document.querySelector('.liga-menu').hidden = true;
   if(i < 0){ S.ficha = null; render(); return; }
-  const D = await datosLiga(slug);
+  const D = await datosLiga(slug, temp);
   let p = D.partidos.find(x => x.id === id);
-  if(!p || esReciente(p.dia)) p = (await partidosEnVivo(D, slug)).ps.find(x => x.id === id) || p;   // en vivo: marcador al día
+  if(!D.pasada && (!p || esReciente(p.dia))) p = (await partidosEnVivo(D, slug)).ps.find(x => x.id === id) || p;   // en vivo: marcador al día
   const F = await pedirFicha(slug, id);
   if(tk !== S.tk) return;
   const atras = `<button type="button" class="atras" onclick="volverDeFicha()"><span aria-hidden="true">←</span> Volver</button>`;
@@ -1506,13 +1573,14 @@ async function renderFicha(){
   if(PROXY) programar(enjuego ? 20000 : 60000);
 }
 
-// Orden de las competiciones en el Inicio: primero Argentina, después las copas continentales, las selecciones
-// y, al final, el resto (primero los países cercanos y después Europa). Los partidos de cada una van por horario.
+// Orden de las competiciones en el Inicio: primero Argentina, después las copas continentales y de clubes del mundo, las
+// selecciones y, al final, el resto (primero los países cercanos y después Europa, cada liga seguida de su copa). Los partidos de cada una van por horario.
 const ORDEN_INICIO = [
   'arg.1', 'arg.copa', 'arg.supercopa', 'arg.2',
-  'conmebol.libertadores', 'conmebol.sudamericana', 'uefa.champions', 'uefa.europa',
+  'conmebol.libertadores', 'conmebol.sudamericana', 'conmebol.recopa', 'uefa.champions', 'uefa.europa', 'fifa.intercontinental_cup',
   'fifa.world', 'fifa.world.u17', 'uefa.nations', 'fifa.friendly',
-  'uru.1', 'uru.copa_auf_uruguay', 'bra.1', 'bra.copa_do_brazil', 'col.1', 'chi.1'
+  'uru.1', 'bra.1', 'bra.copa_do_brazil', 'col.1', 'col.copa', 'chi.1', 'chi.copa_chi',
+  'eng.1', 'eng.fa', 'eng.league_cup', 'esp.1', 'esp.copa_del_rey', 'ita.1', 'ita.coppa_italia', 'ger.1', 'ger.dfb_pokal', 'fra.1', 'fra.coupe_de_france'
 ];
 function prioridadInicio(slug){
   const i = ORDEN_INICIO.indexOf(slug);
@@ -1581,9 +1649,9 @@ async function cargar(cab, tk, slug){
       }
       activo = hayActividad(partidos);
     } else {
-    const D = await datosLiga(slug);
+    const D = await datosLiga(slug, S.temporada);
     if(S.vista === 'partidos'){
-      const dias = D.dias.length ? D.dias : D.ausente ? [iso(new Date())] : [];
+      const dias = D.dias.length ? D.dias : (D.ausente && !D.pasada) ? [iso(new Date())] : [];
       if(!dias.length){ h += '<p class="nota" role="status">Todavía no hay partidos cargados para esta liga.</p>'; }
       else {
         if(!dias.includes(S.dia[slug])) S.dia[slug] = dias.find(d => d >= iso(new Date())) || dias[dias.length-1];
@@ -1592,15 +1660,21 @@ async function cargar(cab, tk, slug){
           <button data-k="d1" onclick="irDia(-1)" aria-label="Día anterior con partidos" ${i===0?'disabled':''}>‹</button>
           <div><h3>${etiqueta || txt}</h3><span>${etiqueta ? txt : ''}</span></div>
           <button data-k="d2" onclick="irDia(1)" aria-label="Día siguiente con partidos" ${i===dias.length-1?'disabled':''}>›</button></div>`;
-        const envivo = esReciente(dia) ? await vivoPartidos(slug, dia) : null;
+        const envivo = !D.pasada && esReciente(dia) ? await vivoPartidos(slug, dia) : null;
         h += '<ul class="lista">' + (envivo || D.partidos.filter(p => p.dia === dia)).map(p => htmlPartido(p, COPAS.includes(slug))).join('') + '</ul>';
         activo = hayActividad([...D.partidos, ...(envivo || [])]);
       }
     } else {
-      if(COPAS.includes(slug)){
+      // una temporada archivada de Argentina, Uruguay o Colombia necesita su configuración (TEMPORADAS); si no está, se muestran las posiciones guardadas
+      const sinConfig = S.temporada && !TEMPORADAS[S.temporada] && ['arg.1', 'uru.1', 'col.1'].includes(slug);
+      if(sinConfig){
+        h += `<p class="nota" role="status">La configuración de la temporada ${esc(S.temporada)} no está cargada en la página, así que se muestran las posiciones que se guardaron.</p>` +
+          (D.tabla || []).filter(g => g.filas?.length).map(g => htmlTabla(g.filas, String(g.nombre || 'Posiciones').replace(/^Group /, 'Zona '), (D.tabla || []).length > 1)).join('');
+        activo = false;
+      } else if(COPAS.includes(slug)){
         const EV = await partidosEnVivo(D, slug);
         FORMA = formaPorEquipo(EV.ps);
-        const tv = ['conmebol.libertadores', 'conmebol.sudamericana', 'uefa.champions', 'uefa.europa', 'fifa.world', 'fifa.world.u17', 'uefa.nations'].includes(slug) ? await vivoTabla(slug) : null;   // solo estas tienen fase de grupos o de liga
+        const tv = ['conmebol.libertadores', 'conmebol.sudamericana', 'uefa.champions', 'uefa.europa', 'fifa.world', 'fifa.world.u17', 'uefa.nations', 'chi.copa_chi', 'col.copa'].includes(slug) && !D.pasada ? await vivoTabla(slug) : null;   // solo estas tienen fase de grupos o de liga
         const grupos = (tv || D.tabla || []).filter(g => g.filas?.length);
         const htmlGrupos = () => grupos.map(g => { if(REGLAS[slug]?.reemplazar) g.filas.forEach(f => delete f.nota); marcar(g.filas, REGLAS[slug]?.porGrupo ? REGLAS[slug].porGrupo(g.nombre) : REGLAS[slug]?.torneo || []); return htmlTabla(g.filas, g.nombre || 'Posiciones', !!g.nombre); }).join('');
         if(CUADROS.includes(slug)){
@@ -1620,7 +1694,7 @@ async function cargar(cab, tk, slug){
         const U = await vistaCol(D);
         h += U.h; activo = hayActividad(U.ps);
       } else {
-      const tv = await vivoTabla(slug);
+      const tv = D.pasada ? null : await vivoTabla(slug);
       const EV = await partidosEnVivo(D, slug), PS = EV.ps;
       FORMA = formaPorEquipo(PS);
       const VA = TEMPORADA.arg.ventanas, NA = TEMPORADA.arg.partidos;
@@ -1653,7 +1727,7 @@ async function cargar(cab, tk, slug){
         h += `<div class="seg chico" role="group" aria-label="Tipo de tabla">` + opciones.map(([k,t]) =>
           `<button data-k="s-${k}" aria-pressed="${S.sub === k}" onclick="S.sub='${k}';render()">${t}</button>`).join('') + `</div>`;
       }
-      if(slug === 'arg.1') h += avisoTemporada();
+      if(slug === 'arg.1') h += avisoTemporada(D);
       if(slug === 'arg.2'){
         const zonas = tv || D.tabla;   // en vivo con el Worker; si falla, los datos de GitHub
         h += zonas.map(g => {
@@ -1765,6 +1839,7 @@ document.addEventListener('keydown', e => {
 
 leerHash();   // enlace directo a la ficha de un partido
 render();
+cargarManifiesto();
 </script>
 </body>
 </html>
